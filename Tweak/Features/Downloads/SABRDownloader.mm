@@ -1,4 +1,5 @@
 #import "SABRDownloader.h"
+#import "../../Runtime/Localization.h"
 #import "DownloadLog.h"
 #import "StreamResolver.h"
 #import "DirectDownloader.h"
@@ -644,7 +645,7 @@ static NSData *YTKACESABRClientInfo(void) {
 
 - (NSError *)error:(NSString *)message code:(NSInteger)code {
     return [NSError errorWithDomain:YTKACESABRErrorDomain code:code
-        userInfo:@{NSLocalizedDescriptionKey: message ?: @"SABR failed"}];
+        userInfo:@{NSLocalizedDescriptionKey: YTKACELocalized(message ?: @"SABR failed")}];
 }
 
 - (YTKACESABRTrack *)trackForItag:(NSInteger)itag xtags:(NSString *)xtags {
@@ -1319,7 +1320,7 @@ NSUInteger YTKACEPurgeDownloadScratch(BOOL includeActive) {
         elapsed, megabytesPerSecond, error.localizedDescription ?: @"none");
     if (error != nil || http.statusCode < 200 || http.statusCode >= 300 || data.length == 0) {
         NSError *requestError = error ?: [self error:
-            [NSString stringWithFormat:@"SABR returned HTTP %ld.", (long)http.statusCode]
+            [NSString stringWithFormat:YTKACELocalized(@"SABR returned HTTP %ld."), (long)http.statusCode]
             code:4];
         BOOL expired = http.statusCode == 401 || http.statusCode == 403 ||
             http.statusCode == 409 || http.statusCode == 410;
@@ -1647,9 +1648,9 @@ NSUInteger YTKACEPurgeDownloadScratch(BOOL includeActive) {
     }
     if (attestation || rejected) {
         NSString *message = attestation
-            ? [NSString stringWithFormat:@"YouTube requires stream authorization (%ld).",
+            ? [NSString stringWithFormat:YTKACELocalized(@"YouTube requires stream authorization (%ld)."),
                 (long)protectionStatus]
-            : [NSString stringWithFormat:@"YouTube rejected the SABR request (%@/%ld).",
+            : [NSString stringWithFormat:YTKACELocalized(@"YouTube rejected the SABR request (%@/%ld)."),
                 rejectionType ?: @"unknown", (long)rejectionCode];
         NSError *error = [self error:message
             code:attestation ? 7 : 6];
