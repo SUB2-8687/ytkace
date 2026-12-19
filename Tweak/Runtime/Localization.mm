@@ -7,8 +7,31 @@
 NSString * const YTKACELanguageKey = @"YTKACE.Preference.Language";
 
 NSArray<NSString *> *YTKACEAvailableLanguages(void) {
-    return @[@"system", @"en", @"ar", @"ckb", @"de", @"es", @"fr", @"it",
-             @"ja", @"ko", @"pl", @"pt-BR", @"ru", @"tr", @"uk", @"vi", @"zh-Hans", @"zh-Hant"];
+    // sideload IPA 빌드는 en/ko 외 언어팩을 지우므로(Scripts/strip-extras.sh),
+    // 실제로 번들에 들어 있는 언어만 목록에 노출한다.
+    static NSArray<NSString *> *languages;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSArray<NSString *> *all = @[@"system", @"en", @"ar", @"ckb", @"de", @"es", @"fr", @"it",
+                                     @"ja", @"ko", @"pl", @"pt-BR", @"ru", @"tr", @"uk", @"vi", @"zh-Hans", @"zh-Hant"];
+        NSBundle *bundle = YTKACEAssetsBundle();
+        if (bundle == nil) {
+            languages = all;
+            return;
+        }
+        NSMutableArray<NSString *> *present = [NSMutableArray array];
+        for (NSString *code in all) {
+            if ([code isEqualToString:@"system"] || [code isEqualToString:@"en"]) {
+                [present addObject:code];
+                continue;
+            }
+            NSString *directory = [bundle.resourcePath stringByAppendingPathComponent:
+                [NSString stringWithFormat:@"%@.lproj", code]];
+            if ([NSFileManager.defaultManager fileExistsAtPath:directory]) [present addObject:code];
+        }
+        languages = [present copy];
+    });
+    return languages;
 }
 
 NSString *YTKACELanguageDisplayName(NSString *code) {
@@ -42,9 +65,10 @@ NSString *YTKACELanguageDisplayName(NSString *code) {
 static NSString *YTKACEPreferredLanguage(void) {
     id stored = YTKACEPreferenceObject(YTKACELanguageKey);
     NSString *choice = [stored isKindOfClass:NSString.class] ? stored : @"system";
-    if (![choice isEqualToString:@"system"]) return choice;
-
     NSArray<NSString *> *available = YTKACEAvailableLanguages();
+    // 저장된 언어의 팩이 빌드에서 제거된 경우에는 시스템 설정을 따른다.
+    if (![choice isEqualToString:@"system"] && [available containsObject:choice]) return choice;
+
     for (NSString *preferred in NSLocale.preferredLanguages) {
         NSString *code = preferred;
         if ([code hasPrefix:@"zh-Hans"] || [code hasPrefix:@"zh-CN"] ||
@@ -79,19 +103,26 @@ static NSDictionary<NSString *, NSString *> *YTKACEStringsForLanguage(NSString *
 static NSDictionary<NSString *, NSString *> *YTKACEActiveStrings;
 static NSString *YTKACEActiveLanguage;
 
+// YTKACELocalized 는 다운로드 큐 등 백그라운드 스레드에서도 호출되므로 캐시를 잠근다.
 void YTKACEResetLocalizationCache(void) {
-    YTKACEActiveStrings = nil;
-    YTKACEActiveLanguage = nil;
+    @synchronized (YTKACELanguageKey) {
+        YTKACEActiveStrings = nil;
+        YTKACEActiveLanguage = nil;
+    }
 }
 
 NSString *YTKACELocalized(NSString *key) {
     if (key.length == 0) return key;
     NSString *language = YTKACEPreferredLanguage();
-    if (![language isEqualToString:YTKACEActiveLanguage]) {
-        YTKACEActiveLanguage = language;
-        YTKACEActiveStrings = YTKACEStringsForLanguage(language);
+    NSDictionary<NSString *, NSString *> *strings;
+    @synchronized (YTKACELanguageKey) {
+        if (![language isEqualToString:YTKACEActiveLanguage]) {
+            YTKACEActiveLanguage = language;
+            YTKACEActiveStrings = YTKACEStringsForLanguage(language);
+        }
+        strings = YTKACEActiveStrings;
     }
-    NSString *value = YTKACEActiveStrings[key];
+    NSString *value = strings[key];
     return value.length != 0 ? value : key;
 }
 
