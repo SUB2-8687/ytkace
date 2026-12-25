@@ -1,4 +1,5 @@
 #import "DownloadLog.h"
+#import "../../Runtime/Localization.h"
 
 
 
@@ -179,7 +180,7 @@ static void YTKACEWriteLogLine(NSString *identifier, NSString *message) {
 }
 
 NSString *YTKACEDownloadLogContents(void) {
-    __block NSString *contents = @"No download activity yet.";
+    __block NSString *contents = YTKACELocalized(@"No download activity yet.");
     dispatch_sync(YTKACEDownloadLogQueue(), ^{
         YTKACEFlushLog();
         NSString *value = [NSString stringWithContentsOfURL:YTKACEDownloadLogURL()
