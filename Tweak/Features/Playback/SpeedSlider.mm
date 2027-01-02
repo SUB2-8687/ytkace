@@ -1,4 +1,5 @@
 #import "SpeedSlider.h"
+#import "../../Runtime/Localization.h"
 
 #import <objc/message.h>
 
@@ -112,7 +113,7 @@ static UILabel *YTKACESliderLabel(CGFloat size, UIColor *color) {
     self.accessibilityIdentifier = @"YTKACEOverlayControls";
     self.isAccessibilityElement = YES;
     self.accessibilityTraits = UIAccessibilityTraitAdjustable;
-    self.accessibilityLabel = @"YTKACE Speed";
+    self.accessibilityLabel = YTKACELocalized(@"YTKACE Speed");
     _feedback = [UISelectionFeedbackGenerator new];
 
     _body = YTKACESliderBlur(18.0);

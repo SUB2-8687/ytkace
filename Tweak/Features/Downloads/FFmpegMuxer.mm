@@ -20,6 +20,7 @@ extern "C" {
 #import <AVFoundation/AVFoundation.h>
 #import <VideoToolbox/VideoToolbox.h>
 #import "DownloadLog.h"
+#import "../../Runtime/Localization.h"
 
 static NSString *YTKACEFFmpegMessage(int code) {
     char buffer[AV_ERROR_MAX_STRING_SIZE] = {0};
@@ -28,8 +29,8 @@ static NSString *YTKACEFFmpegMessage(int code) {
 }
 
 static NSError *YTKACEFFmpegError(int code, NSString *stage) {
-    NSString *message = [NSString stringWithFormat:@"%@: %@", stage,
-        YTKACEFFmpegMessage(code)];
+    NSString *message = [NSString stringWithFormat:@"%@: %@",
+        YTKACELocalized(stage) ?: stage, YTKACEFFmpegMessage(code)];
     return [NSError errorWithDomain:@"YTKACEFFmpeg" code:code
         userInfo:@{NSLocalizedDescriptionKey: message}];
 }

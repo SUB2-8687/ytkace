@@ -555,7 +555,7 @@ static void YTKACELoadQueueInfo(NSURL *URL, void (^completion)(NSDictionary *inf
     icon.tintColor = UIColor.labelColor;
     icon.contentMode = UIViewContentModeScaleAspectFit;
     UILabel *name = [UILabel new];
-    name.text = title;
+    name.text = YTKACELocalized(title);
     name.textColor = UIColor.labelColor;
     name.font = [UIFont systemFontOfSize:15.0];
     UILabel *value = [UILabel new];
@@ -696,12 +696,12 @@ static void YTKACELoadQueueInfo(NSURL *URL, void (^completion)(NSDictionary *inf
     if (self.session.pauseAtEnd) {
         self.sleepDetail.text = YTKACELocalized(@"· End of track");
     } else if (self.sleepTimer.isValid) {
-        self.sleepDetail.text = [NSString stringWithFormat:@"· %ldm",
+        self.sleepDetail.text = [NSString stringWithFormat:YTKACELocalized(@"· %ldm"),
             (long)self.sleepMinutes];
     } else {
         self.sleepDetail.text = YTKACELocalized(@"· Off");
     }
-    self.autoplayDetail.text = self.session.autoplayEnabled ? @"· On" : @"· Off";
+    self.autoplayDetail.text = YTKACELocalized(self.session.autoplayEnabled ? @"· On" : @"· Off");
     [self.queueTable reloadData];
     [self refreshTime];
 }
@@ -961,8 +961,9 @@ static void YTKACELoadQueueInfo(NSURL *URL, void (^completion)(NSDictionary *inf
 
 - (void)selectSleep {
     NSArray<NSString *> *titles = @[
-        @"Off", @"End of track", @"15 Minutes", @"30 Minutes",
-        @"45 Minutes", @"60 Minutes"
+        YTKACELocalized(@"Off"), YTKACELocalized(@"End of track"),
+        YTKACELocalized(@"15 Minutes"), YTKACELocalized(@"30 Minutes"),
+        YTKACELocalized(@"45 Minutes"), YTKACELocalized(@"60 Minutes")
     ];
     NSArray<NSNumber *> *minutes = @[@0, @0, @15, @30, @45, @60];
     NSUInteger selected = self.session.pauseAtEnd ? 1 : 0;

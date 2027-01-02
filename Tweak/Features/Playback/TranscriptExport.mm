@@ -338,7 +338,7 @@ NSArray<NSDictionary *> *YTKACECaptionChoicesForResponse(id playerResponse) {
             components.queryItems = items;
             if (components.URL == nil) continue;
             [choices addObject:@{
-                @"label": [NSString stringWithFormat:@"%@ (auto)", label],
+                @"label": [NSString stringWithFormat:YTKACELocalized(@"%@ (auto)"), label],
                 @"url": components.URL,
                 @"language": codeValue
             }];
